@@ -1,86 +1,86 @@
 # Agent Memory Repo
 
-Agents work better when they remember things across sessions. With Agent Memory Repo, your agent saves what it learns from you in real time, and that memory is live across sessions. Memories link to each other, so your agent navigates them like a wiki.
+エージェントは、セッションをまたいで物事を覚えていると、より良く働きます。Agent Memory Repo を使うと、エージェントはあなたから学んだことをリアルタイムに保存し、そのメモリはセッションをまたいで常に最新の状態になります。メモリ同士はリンクでつながっているので、エージェントは wiki のようにたどって参照できます。
 
-The spec is also published at [cognition.com/agent-memory-repo](https://cognition.com/agent-memory-repo).
+仕様は [cognition.com/agent-memory-repo](https://cognition.com/agent-memory-repo) でも公開されています。
 
-## Try with your agent
+## エージェントで試す
 
-### Give your next session a memory.
+### 次のセッションにメモリを持たせる
 
-Save a trial preference, then ask for it in a new session. Your memory lives in a separate repo, never in the public spec repository.
+試用用の好みを保存し、新しいセッションでそれを尋ねます。メモリは別のリポジトリに置かれ、公開されている仕様リポジトリには置かれません。
 
-For this local trial, use the same machine with persistent storage. Cloud sessions or another machine need a private remote or other persistent storage to carry memory across sessions.
+このローカルでの試用には、永続的なストレージがある同じマシンを使ってください。クラウドセッションや別のマシンでセッションをまたいでメモリを引き継ぐには、非公開のリモートまたは他の永続ストレージが必要です。
 
-### 1. Install the skill
+### 1. スキルをインストールする
 
-**Devin CLI.** Run this in your terminal, then start a new Devin session. ([Installation guide](https://docs.devin.ai/cli/extensibility/plugins/overview))
+**Devin CLI。** ターミナルで次のコマンドを実行し、新しい Devin セッションを開始します。（[インストールガイド](https://docs.devin.ai/cli/extensibility/plugins/overview)）
 
 ```sh
 devin plugins install AgentMemoryRepo/agentmemoryrepo
 ```
 
-**Claude Code, Cursor & others.** Run this from your project and choose your agent in the installer. Requires Node.js and Git. Restart your agent if needed. ([Installation guide](https://github.com/vercel-labs/skills#install-a-skill))
+**Claude Code、Cursor などその他。** プロジェクトで次のコマンドを実行し、インストーラーで使用するエージェントを選びます。Node.js と Git が必要です。必要に応じてエージェントを再起動してください。（[インストールガイド](https://github.com/vercel-labs/skills#install-a-skill)）
 
 ```sh
 npx skills add AgentMemoryRepo/agentmemoryrepo --skill agent-memory-repo
 ```
 
-### 2. Save a memory
+### 2. メモリを保存する
 
-Send this to your agent. It will create the repo, save an entry, and commit it.
+次の文をエージェントに送ります。エージェントはリポジトリを作成し、エントリを保存して commit します。
 
-First session:
-
-```text
-Use the agent-memory-repo skill to set up a separate local memory repo for this trial. Save this trial preference: I prefer concise bullet-point summaries. Do not configure a remote. Tell me the full path to the memory repo so I can reuse it next session.
-```
-
-### 3. Start a new session
-
-Use the same project and machine, and replace the placeholder with the path your agent gave you. The new session should retrieve the saved preference from the repo.
-
-Next session:
+最初のセッション:
 
 ```text
-Use the agent-memory-repo skill with the memory repo at <paste the full path from the previous session>. What trial preference did I save?
+agent-memory-repo スキルを使って、この試用のために別のローカルメモリリポジトリをセットアップしてください。次の試用用の好みを保存してください: 簡潔な箇条書きの要約を好む。リモートは設定しないでください。次のセッションで再利用できるよう、メモリリポジトリのフルパスを教えてください。
 ```
 
-The memory repo stays local; no remote is configured by this trial. Invoke the skill when you want to use memory. Automatic startup and scheduled Dreaming are not included.
+### 3. 新しいセッションを始める
 
-## The memory loop
+同じプロジェクトと同じマシンを使い、プレースホルダーをエージェントから教えられたパスに置き換えます。新しいセッションでは、リポジトリから保存した好みを取り出せるはずです。
 
-Every session follows the same steps.
+次のセッション:
 
-1. **Clone** the latest memory.
-2. **Grep** for what the task needs, or follow links.
-3. **Update** entries as the agent learns, with no human in the loop.
-4. **Push** after every edit.
+```text
+agent-memory-repo スキルを使い、<前のセッションで教えられたフルパスを貼り付け> にあるメモリリポジトリを参照してください。試用用に保存した好みは何でしたか？
+```
+
+メモリリポジトリはローカルのままで、この試用ではリモートは設定されません。メモリを使いたいときにスキルを呼び出してください。自動起動と定期的な Dreaming は含まれません。
+
+## メモリループ
+
+どのセッションも同じ手順で進みます。
+
+1. 最新のメモリを **Clone** する。
+2. タスクに必要なものを **Grep** で探す、またはリンクをたどる。
+3. エージェントが学んだことに合わせてエントリを **Update** する。人間の介在は不要。
+4. 編集のたびに **Push** する。
 
 ## Dreaming
 
-Dreaming is a dedicated agent that runs periodically. It has two jobs.
+Dreaming は、定期的に実行される専用のエージェントです。役割は2つあります。
 
-- **Add new memory.** Spot patterns across sessions and save them as new entries.
-- **Clean up memory.** Merge duplicates, remove outdated entries, and check sources to resolve contradictions.
+- **新しいメモリを追加する。** セッションをまたいだパターンを見つけ、新しいエントリとして保存します。
+- **メモリを整理する。** 重複を統合し、古いエントリを削除し、情報源を確認して矛盾を解消します。
 
-## Use cases
+## ユースケース
 
-**Personal memory.** Remember a user's context across sessions, like who they work with or how their projects connect. Each session reads and updates the same memory repo.
+**個人のメモリ。** 誰と働いているか、プロジェクトがどうつながっているかなど、ユーザーのコンテキストをセッションをまたいで覚えておきます。どのセッションも同じメモリリポジトリを読み、更新します。
 
-**Agent swarms.** Share findings across agents working in parallel. Each agent pushes to the same memory repo, and git flags any edits that conflict.
+**エージェント群（swarm）。** 並列で動くエージェント間で発見を共有します。各エージェントは同じメモリリポジトリに push し、衝突する編集は git が検出します。
 
-**Team memory.** Share knowledge about customers, processes, and tools, especially for teams without a code repo. A lesson from one member's support investigation becomes available to everyone's agents.
+**チームのメモリ。** 顧客、プロセス、ツールに関する知識を共有します。特にコードリポジトリを持たないチームに向いています。あるメンバーがサポート調査で得た教訓が、全員のエージェントで使えるようになります。
 
-**Multiplayer.** Memories compose because they are folders. When a new user joins a session, their memory repo can be cloned into the same machine.
+**マルチプレイヤー。** メモリはフォルダなので組み合わせられます。新しいユーザーがセッションに参加したら、そのユーザーのメモリリポジトリを同じマシンに clone できます。
 
-## Format
+## フォーマット
 
-Repository layout, entries, metadata, and cross-links. The format is also in [SPEC.md](SPEC.md).
+リポジトリのレイアウト、エントリ、メタデータ、クロスリンクの仕様です。このフォーマットは [SPEC.md](SPEC.md) にもあります。
 
-### Repository layout
+### リポジトリのレイアウト
 
-Organize files and folders however you want. The repo can contain Markdown notes, SQL queries, scripts, and other files.
+ファイルやフォルダは自由に構成できます。リポジトリには Markdown のノート、SQL クエリ、スクリプトなどを置けます。
 
 ```text
 memory-john/
@@ -96,14 +96,14 @@ memory-john/
 
 ### MEMORY.md
 
-`MEMORY.md` is the entry point to the repo. Agents load it at the start of every session, so keep it short: include only what every session needs, plus links to everything else.
+`MEMORY.md` はリポジトリの入口です。エージェントは毎回のセッション開始時にこれを読み込むので、短く保ってください。すべてのセッションに必要な内容だけを書き、それ以外は他のファイルへのリンクにします。
 
 `MEMORY.md`:
 
 ```markdown
 # Memory: John
 
-- John leads the product team [source: https://example.com/sessions/100]
+- John はプロダクトチームを率いている [source: https://example.com/sessions/100]
 
 ## Index
 - [[team_structure]]
@@ -111,71 +111,71 @@ memory-john/
 - [[projects/website]]
 ```
 
-### Entries and metadata
+### エントリとメタデータ
 
-In Markdown notes, each entry is a bullet on one line, with optional metadata at the end. Update or remove entries when the information changes.
-
-```markdown
-- John coordinates the billing launch [source: https://example.com/sessions/101]
-- Payments and website share a 2026-10-15 launch deadline [source: https://example.com/sessions/102; added: 2026-09-03]
-```
-
-Metadata uses `[key: value; key: value]`. Keys are open. Recommended keys:
-
-- `source`: a link to the agent session where the information was learned.
-- `added`: when it was saved, as `YYYY-MM-DD`.
-
-### Cross-links
-
-Use `[[path]]` to link between files. Paths start at the memory root. Omit `.md` for Markdown files; keep other extensions, as in `[[metrics/autocomplete_keep_rate.sql]]`. Keep information in one place and link to it elsewhere. Update links when moving or renaming files.
+Markdown のノートでは、1つのエントリを1行のバレットで書き、末尾に任意のメタデータを付けます。情報が変わったら、エントリを更新または削除します。
 
 ```markdown
-- Priya owns pricing for the billing launch; see [[team_structure]].
+- John は請求機能のローンチを調整している [source: https://example.com/sessions/101]
+- payments と website は 2026-10-15 のローンチ期限を共有している [source: https://example.com/sessions/102; added: 2026-09-03]
 ```
 
-## Composability
+メタデータは `[key: value; key: value]` の形式で書きます。キーは自由に追加できます。推奨キーは次のとおりです。
 
-A session can load several memory repos at once. For example, Alice starts a session with her memory. When Bob joins, the agent clones his memory into the same machine.
+- `source`: その情報を得たエージェントセッションへのリンク。
+- `added`: 保存した日付。`YYYY-MM-DD` 形式。
+
+### クロスリンク
+
+ファイル間のリンクには `[[path]]` を使います。パスはメモリのルートから始めます。Markdown ファイルは `.md` を省略し、それ以外のファイルは `[[metrics/autocomplete_keep_rate.sql]]` のように拡張子を残します。情報は1か所にまとめ、他の場所からはリンクで参照してください。ファイルを移動または改名したときは、リンクも更新します。
+
+```markdown
+- Priya は請求機能のローンチに向けた価格設定を担当している。[[team_structure]] を参照。
+```
+
+## 組み合わせ可能性（Composability）
+
+1つのセッションで複数のメモリリポジトリを同時に読み込めます。たとえば、Alice が自分のメモリでセッションを開始します。Bob が参加すると、エージェントは Bob のメモリを同じマシンに clone します。
 
 ```text
-1. Alice starts a session
+1. Alice がセッションを開始
 
 vm/
-└── memory-alice/        ← cloned at session start
+└── memory-alice/        ← セッション開始時に clone
     ├── MEMORY.md
     └── …
 
-2. Bob joins the session
+2. Bob がセッションに参加
 
 vm/
 ├── memory-alice/
 │   ├── MEMORY.md
 │   └── …
-└── memory-bob/          ← cloned when Bob joins
+└── memory-bob/          ← Bob の参加時に clone
     ├── MEMORY.md
     └── …
 ```
 
-Once Bob's repo is in the machine, the agent reads both `MEMORY.md` files and follows links as needed. Bob's memory is cloned only if he chooses to share it with the session.
+Bob のリポジトリがマシンに入ると、エージェントは両方の `MEMORY.md` を読み、必要に応じてリンクをたどります。Bob のメモリが clone されるのは、Bob がセッションと共有することを選んだ場合だけです。
 
-The repos stay separate. The agent tracks who said what and writes each memory to the right repo: Alice's preferences go to `memory-alice/`, and Bob's go to `memory-bob/`. When the destination is unclear, the agent asks.
+リポジトリは別々のままです。エージェントは誰が何を言ったかを把握し、それぞれのメモリを正しいリポジトリに書き込みます。Alice の好みは `memory-alice/` に、Bob の好みは `memory-bob/` に入ります。書き込み先が不明なときは、エージェントが質問します。
 
-Because each repo keeps its own ownership, permissions, and history, future sessions can combine them in any mix.
+各リポジトリは自身の所有権、権限、履歴を保つので、今後のセッションではそれらを自由な組み合わせで使えます。
 
 <details>
-<summary><strong>Example: reusing a saved SQL query</strong></summary>
+<summary><strong>例: 保存した SQL クエリを再利用する</strong></summary>
 
-Suppose John asks: "Did last week's release hurt autocomplete?"
+John が「先週のリリースでオートコンプリートに悪影響はあった？」と尋ねたとします。
 
-This is a new session. The agent has no chat history with John. It reads `MEMORY.md` first and finds this entry:
+これは新しいセッションです。エージェントには John とのチャット履歴がありません。まず `MEMORY.md` を読み、次のエントリを見つけます。
 
 `MEMORY.md`:
 
 ```markdown
-- Autocomplete is called ghost_text in code and events. Searching events for "autocomplete" returns nothing. [[metrics/autocomplete_keep_rate.sql]] gives the share of shown suggestions the user accepted and kept for 30 seconds, which is how the team measures the feature [source: https://example.com/sessions/105]
+- オートコンプリートは、コードとイベントでは ghost_text と呼ばれている。イベントを "autocomplete" で検索しても何も出ない。[[metrics/autocomplete_keep_rate.sql]] は、表示された提案のうち、ユーザーが受け入れて30秒間保持した割合を返す。これがチームでこの機能を測る方法である [source: https://example.com/sessions/105]
 ```
 
-It follows the link to the saved query:
+エージェントはリンクをたどって保存済みのクエリを開きます。
 
 `metrics/autocomplete_keep_rate.sql`:
 
@@ -191,18 +191,18 @@ GROUP BY day
 ORDER BY day;
 ```
 
-The agent runs it and answers John: the keep rate fell from 31% to 24% on the day of the release. John did not explain what the feature is called in the code or how the team measures it.
+エージェントはこれを実行し、John に答えます。リリース当日に維持率が 31% から 24% に下がりました。John は、この機能がコード上で何と呼ばれているかも、チームがどう測っているかも説明していません。
 
-A week earlier, this was harder. John asked how autocomplete was doing, and the agent reported that nobody used it. John had to point it to `ghost_text` in the editor code. Its next answer counted every suggestion shown, and John had to explain that the team counts only the ones a user keeps. The agent saved what it learned.
+1週間前は、もっと大変でした。John がオートコンプリートの調子を尋ねると、エージェントは誰も使っていないと報告しました。John はエディタのコードにある `ghost_text` を教えなければなりませんでした。次の回答では、表示された提案をすべて数えたため、John は、チームはユーザーが保持したものだけを数えると説明する必要がありました。エージェントは学んだことを保存しました。
 
-This time, John asked once.
+今回、John が尋ねたのは1回だけです。
 
 </details>
 
 <details>
-<summary><strong>Example: a swarm solves a slow checkout</strong></summary>
+<summary><strong>例: swarm が遅いチェックアウトを解決する</strong></summary>
 
-Checkout is fast for most users: the median request takes 80 ms. But 1 request in 100 takes 2.4 seconds, and nobody knows why. John asks an agent to find out. The agent starts four agents, one each for the database, the runtime, the cache, and the load balancer. First it makes a folder for the swarm in John's memory repo:
+チェックアウトはほとんどのユーザーにとって速く、リクエストの中央値は 80 ms です。しかし 100 リクエストに 1 回は 2.4 秒かかり、理由は誰にもわかりません。John はエージェントに原因の調査を頼みます。エージェントは4つのエージェントを起動し、データベース、ランタイム、キャッシュ、ロードバランサーを1つずつ担当させます。最初に、John のメモリリポジトリに swarm 用のフォルダを作ります。
 
 ```text
 memory-john/
@@ -212,68 +212,68 @@ memory-john/
     payments.md
     website.md
   swarms/
-    slow-checkout/         ← one folder per swarm
-      README.md            ← the goal and the rules
-      findings.md          ← what each agent has measured
-      questions.md         ← agents ask each other
+    slow-checkout/         ← swarm ごとに1フォルダ
+      README.md            ← 目標とルール
+      findings.md          ← 各エージェントが測定したこと
+      questions.md         ← エージェント同士の質問
       agents/
-        database.md        ← one notes file per agent
+        database.md        ← エージェントごとに1つのノート
         runtime.md
         cache.md
         load_balancer.md
       scripts/
-        bench.sh           ← the one benchmark every agent runs
+        bench.sh           ← 全エージェントが実行する唯一のベンチマーク
 ```
 
-The `README.md` tells every agent how to use the folder:
+`README.md` は、各エージェントにフォルダの使い方を伝えます。
 
 `swarms/slow-checkout/README.md`:
 
 ```markdown
-# Swarm: why is checkout slow for 1 request in 100?
+# Swarm: なぜチェックアウトは 100 リクエストに 1 回遅いのか？
 
-- Median is 80 ms. The slowest 1% take 2.4 s. The goal is under 500 ms [source: https://example.com/sessions/300]
-- Measure only with [[swarms/slow-checkout/scripts/bench.sh]], so numbers compare
-- Before each step, pull and read findings and questions
-- Write what you measure in findings, including what you rule out
-- If another agent's area might explain what you see, ask in questions
+- 中央値は 80 ms。最も遅い 1% は 2.4 秒かかる。目標は 500 ms 未満 [source: https://example.com/sessions/300]
+- 数値を比較できるよう、測定は [[swarms/slow-checkout/scripts/bench.sh]] だけで行う
+- 各ステップの前に、pull して findings と questions を読む
+- 測定したことは、除外したことも含めて findings に書く
+- 他のエージェントの担当範囲が自分の観測を説明しうる場合は、questions で質問する
 ```
 
-Each agent clones the repo and digs into its own area. After an hour, `findings.md` holds three facts. None of them explains the problem:
+各エージェントはリポジトリを clone し、自分の担当範囲を調べます。1時間後、`findings.md` には3つの事実が並びます。どれも問題を説明できていません。
 
 `swarms/slow-checkout/findings.md`:
 
 ```markdown
-- Database: queries are fast. But in bursts, requests wait up to 2 s for a free connection [source: https://example.com/sessions/301]
-- Runtime: garbage collection freezes the server for about 400 ms, once every 10 seconds [source: https://example.com/sessions/302]
-- Load balancer: ruled out. The slow requests stay slow with it bypassed [source: https://example.com/sessions/303]
+- Database: クエリは速い。ただしバースト時には、空き接続を待つリクエストが最大 2 秒待たされる [source: https://example.com/sessions/301]
+- Runtime: ガベージコレクションにより、サーバーが約 400 ms、10 秒に 1 回停止する [source: https://example.com/sessions/302]
+- Load balancer: 除外。迂回しても遅いリクエストは遅いまま [source: https://example.com/sessions/303]
 ```
 
-The runtime agent cannot see why memory fills up on a 10-second beat. It asks the swarm. So does the database agent:
+ランタイムのエージェントは、なぜ 10 秒周期でメモリが埋まるのかがわかりません。そこで swarm に質問します。データベースのエージェントも同様です。
 
 `swarms/slow-checkout/questions.md`:
 
 ```markdown
-- Runtime asks: does anything run every 10 seconds and use a lot of memory? [source: https://example.com/sessions/302]
-  - Cache answers: yes. The price cache refresh runs every 10 seconds and rebuilds the whole price table, about 2 GB [source: https://example.com/sessions/304]
-- Database asks: when exactly are the freezes? My bursts are also 10 seconds apart [source: https://example.com/sessions/301]
-  - Runtime answers: at :03, :13, :23 of each minute. Your bursts start within 50 ms of each one [source: https://example.com/sessions/302]
+- Runtime の質問: 10 秒ごとに実行されて大量のメモリを使う処理はあるか？ [source: https://example.com/sessions/302]
+  - Cache の回答: ある。価格キャッシュの更新が 10 秒ごとに走り、価格テーブル全体（約 2 GB）を再構築する [source: https://example.com/sessions/304]
+- Database の質問: 停止は正確にはいつ起きているか？ 自分のバーストも 10 秒間隔になっている [source: https://example.com/sessions/301]
+  - Runtime の回答: 毎分の :03、:13、:23 秒。あなたのバーストはそのたびに 50 ms 以内で始まっている [source: https://example.com/sessions/302]
 ```
 
-Now the three facts connect, and the database agent writes the cause:
+これで3つの事実がつながり、データベースのエージェントが原因を書きます。
 
 `swarms/slow-checkout/findings.md`:
 
 ```markdown
-- Cause: the price cache refresh rebuilds a 2 GB table every 10 seconds. That triggers a 400 ms freeze. Requests pile up during the freeze, then all ask for a database connection at once, and the pool of 20 runs out [source: https://example.com/sessions/301] [source: https://example.com/sessions/302] [source: https://example.com/sessions/304]
-- Fix: refresh only the prices that changed. The slowest 1% drop from 2.4 s to 310 ms on bench.sh [source: https://example.com/sessions/304]
+- 原因: 価格キャッシュの更新が 10 秒ごとに 2 GB のテーブルを再構築する。これが 400 ms の停止を引き起こす。停止中にリクエストが溜まり、その後一斉にデータベース接続を要求して、20 本のプールが枯渇する [source: https://example.com/sessions/301] [source: https://example.com/sessions/302] [source: https://example.com/sessions/304]
+- 修正: 変更された価格だけを更新する。最も遅い 1% は、bench.sh で 2.4 秒から 310 ms に下がる [source: https://example.com/sessions/304]
 ```
 
-No agent could have found this alone. The cache agent saw nothing wrong with its refresh. The database agent saw waits with no cause. The runtime agent saw freezes with no source.
+単独で原因を見つけられたエージェントはいませんでした。キャッシュのエージェントは、自分の更新処理に問題を見つけられませんでした。データベースのエージェントは、原因不明の待ちを見ていました。ランタイムのエージェントは、発生源不明の停止を見ていました。
 
-All four agents write to the same two files the whole time. Git merges most of their commits. When two agents edit the same line, git rejects the second push, and that agent reads both versions before writing one.
+4つのエージェントは、この間ずっと同じ2つのファイルに書き込んでいます。git はほとんどの commit をマージします。2つのエージェントが同じ行を編集した場合は、git が後からの push を拒否し、そのエージェントは両方のバージョンを読んでから1つを書きます。
 
-When the swarm finishes, the first agent adds one line to the index in `MEMORY.md`:
+swarm が終わると、最初のエージェントが `MEMORY.md` のインデックスに1行を追加します。
 
 `MEMORY.md`:
 
@@ -285,16 +285,16 @@ When the swarm finishes, the first agent adds one line to the index in `MEMORY.m
 - [[swarms/slow-checkout/README]]
 ```
 
-The folder stays in the repo. When John later asks why search is slow, that session follows the link, reuses `bench.sh`, and checks for freezes first.
+フォルダはリポジトリに残ります。後で John が検索の遅さについて尋ねたとき、そのセッションはリンクをたどり、`bench.sh` を再利用して、まず停止が起きていないかを確認します。
 
 </details>
 
-## Open development
+## オープンな開発
 
-Agent Memory Repo was originally developed by Cognition and released as an open standard. It is open to contributions from the broader ecosystem.
+Agent Memory Repo はもともと Cognition が開発し、オープンスタンダードとして公開されました。より広いエコシステムからの貢献を歓迎します。
 
-Propose changes and follow the discussion in the [GitHub repository](https://github.com/AgentMemoryRepo/agentmemoryrepo).
+変更の提案や議論の確認は、[GitHub リポジトリ](https://github.com/AgentMemoryRepo/agentmemoryrepo)で行えます。
 
-## License
+## ライセンス
 
 [MIT](LICENSE)

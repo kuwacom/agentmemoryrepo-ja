@@ -1,6 +1,6 @@
 {
   "name": "agent-memory-repo",
-  "description": "Keep agent memory in a git repo, following the Agent Memory Repo spec.",
+  "description": "Agent Memory Repo 仕様に従い、エージェントのメモリを git リポジトリに保存する。",
   "repository": "https://github.com/AgentMemoryRepo/agentmemoryrepo",
   "license": "MIT"
 }

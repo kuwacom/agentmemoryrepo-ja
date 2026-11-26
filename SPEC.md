@@ -1,10 +1,10 @@
-# Agent Memory Repo: Format
+# Agent Memory Repo: フォーマット
 
-Repository layout, entries, metadata, and cross-links. This mirrors the Format section of [cognition.com/agent-memory-repo](https://cognition.com/agent-memory-repo#format). See the [README](README.md) for the memory loop, use cases, and examples.
+リポジトリのレイアウト、エントリ、メタデータ、クロスリンクの仕様です。これは [cognition.com/agent-memory-repo](https://cognition.com/agent-memory-repo#format) の Format セクションをそのまま反映しています。メモリループ、ユースケース、実例は [README](README.md) を参照してください。
 
-## Repository layout
+## リポジトリのレイアウト
 
-Organize files and folders however you want. The repo can contain Markdown notes, SQL queries, scripts, and other files.
+ファイルやフォルダは自由に構成できます。リポジトリには Markdown のノート、SQL クエリ、スクリプトなどを置けます。
 
 ```text
 memory-john/
@@ -20,14 +20,14 @@ memory-john/
 
 ## MEMORY.md
 
-`MEMORY.md` is the entry point to the repo. Agents load it at the start of every session, so keep it short: include only what every session needs, plus links to everything else.
+`MEMORY.md` はリポジトリの入口です。エージェントは毎回のセッション開始時にこれを読み込むので、短く保ってください。すべてのセッションに必要な内容だけを書き、それ以外は他のファイルへのリンクにします。
 
 `MEMORY.md`:
 
 ```markdown
 # Memory: John
 
-- John leads the product team [source: https://example.com/sessions/100]
+- John はプロダクトチームを率いている [source: https://example.com/sessions/100]
 
 ## Index
 - [[team_structure]]
@@ -35,24 +35,24 @@ memory-john/
 - [[projects/website]]
 ```
 
-## Entries and metadata
+## エントリとメタデータ
 
-In Markdown notes, each entry is a bullet on one line, with optional metadata at the end. Update or remove entries when the information changes.
+Markdown のノートでは、1つのエントリを1行のバレットで書き、末尾に任意のメタデータを付けます。情報が変わったら、エントリを更新または削除します。
 
 ```markdown
-- John coordinates the billing launch [source: https://example.com/sessions/101]
-- Payments and website share a 2026-10-15 launch deadline [source: https://example.com/sessions/102; added: 2026-09-03]
+- John は請求機能のローンチを調整している [source: https://example.com/sessions/101]
+- payments と website は 2026-10-15 のローンチ期限を共有している [source: https://example.com/sessions/102; added: 2026-09-03]
 ```
 
-Metadata uses `[key: value; key: value]`. Keys are open. Recommended keys:
+メタデータは `[key: value; key: value]` の形式で書きます。キーは自由に追加できます。推奨キーは次のとおりです。
 
-- `source`: a link to the agent session where the information was learned.
-- `added`: when it was saved, as `YYYY-MM-DD`.
+- `source`: その情報を得たエージェントセッションへのリンク。
+- `added`: 保存した日付。`YYYY-MM-DD` 形式。
 
-## Cross-links
+## クロスリンク
 
-Use `[[path]]` to link between files. Paths start at the memory root. Omit `.md` for Markdown files; keep other extensions, as in `[[metrics/autocomplete_keep_rate.sql]]`. Keep information in one place and link to it elsewhere. Update links when moving or renaming files.
+ファイル間のリンクには `[[path]]` を使います。パスはメモリのルートから始めます。Markdown ファイルは `.md` を省略し、それ以外のファイルは `[[metrics/autocomplete_keep_rate.sql]]` のように拡張子を残します。情報は1か所にまとめ、他の場所からはリンクで参照してください。ファイルを移動または改名したときは、リンクも更新します。
 
 ```markdown
-- Priya owns pricing for the billing launch; see [[team_structure]].
+- Priya は請求機能のローンチに向けた価格設定を担当している。[[team_structure]] を参照。
 ```
