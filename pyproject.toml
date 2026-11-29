@@ -1,0 +1,9 @@
+[project]
+name = "secretary-memory-tools"
+version = "0.1.0"
+description = "記憶リポジトリの索引・検索スクリプト（Python 標準ライブラリのみ）"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
