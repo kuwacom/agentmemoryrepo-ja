@@ -9,7 +9,7 @@ Markdown リポジトリ。テンプレ固有の分類名には依存しない�
 
 出力:
   index/entries.jsonl  1エントリ1行の JSON
-  index/summary.md     件数集計・リンク切れ・MEMORY.md 行数・重複候補
+  index/summary.md     件数集計・リンク切れ・MEMORY.md 行数・重複候補・形式不備
 """
 import argparse
 import difflib
@@ -20,10 +20,13 @@ from collections import Counter
 from pathlib import Path
 
 # 索引自身・履歴・VCS は走査しない（index を読むと自己参照で増殖するため）
-SKIP_DIRS = {".git", "index", "node_modules", "logs"}
+SKIP_DIRS = {".git", ".venv", "index", "node_modules", "logs", "state"}
 ENTRY_RE = re.compile(r"^\s*[-*]\s+(?P<body>.*\[added:\s*(?P<added>[^;\]]*?)\s*;\s*source:\s*(?P<source>[^\]]*?)\s*\]).*$")
 META_RE = re.compile(r"\s*\[added:[^\]]*\]")
 TAG_RE = re.compile(r"^【(?P<cat>[^·】]+)(?:·(?P<status>[^】]+))?】\s*")
+# 状態の区切りは半角中黒「·」(U+00B7) だけを正規とする。全角「・」で書かれたタグは
+# 分類名に状態が混ざって黙って「現行」扱いになるので、索引に入れず形式不備に回す
+BAD_SEP_TAG_RE = re.compile(r"^【[^】]*・[^】]*】")
 LINK_RE = re.compile(r"\[\[([^\[\]|#]+)(?:[|#][^\[\]]*)?\]\]")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 # 運用文書・雛形に含まれる書式の例はエントリではないので、既定で索引対象から外す
@@ -74,6 +77,8 @@ def parse_entries(root: Path, exclude):
             if not m or "<!--" in line:
                 continue
             body = META_RE.sub("", m.group("body")).strip()
+            if BAD_SEP_TAG_RE.match(body):
+                continue
             tag = TAG_RE.match(body)
             category = tag.group("cat") if tag else None
             status = (tag.group("status") if tag and tag.group("status") else DEFAULT_STATUS)
@@ -138,7 +143,8 @@ def find_duplicates(entries, threshold: float):
 def render_summary(entries, broken, memory_lines, budget, dups, malformed) -> str:
     out = ["# 索引サマリー", "", "<!-- build_index.py が自動生成。手で編集しない -->", ""]
     out += [f"- エントリ総数：{len(entries)}", f"- リンク切れ：{len(broken)}",
-            f"- 重複候補：{len(dups)}", f"- 日付不詳・不正：{sum(1 for e in entries if not e['added_valid'])}", ""]
+            f"- 重複候補：{len(dups)}", f"- 日付不詳・不正：{sum(1 for e in entries if not e['added_valid'])}",
+            f"- 形式不備：{len(malformed)}", ""]
 
     out += ["## MEMORY.md の行数", ""]
     if memory_lines is None:
@@ -162,26 +168,40 @@ def render_summary(entries, broken, memory_lines, budget, dups, malformed) -> st
     out += ["", "## 重複候補", ""]
     out += [f"- {r:.2f}：`{a['file']}:{a['line']}` と `{b['file']}:{b['line']}` — {a['text'][:40]}"
             for r, a, b in dups] or ["なし"]
-    out += ["", "## 形式不備（メタデータの無い分類タグ付き箇条書き）", ""]
-    out += [f"- `{f}:{n}`" for f, n in malformed] or ["なし"]
+    out += ["", "## 形式不備（メタデータの無い分類タグ付き箇条書き、区切りが「・」の分類タグ。索引には入らない）", ""]
+    out += [f"- `{f}:{n}`：{reason}" for f, n, reason in malformed] or ["なし"]
     out.append("")
     return "\n".join(out)
 
 
 def find_malformed(root: Path, exclude):
-    """【タグ】で始まるがメタデータが無い行。整理の形式点検の材料"""
+    """【タグ】で始まるがメタデータが無い行と、状態の区切りが「・」のタグ。整理の形式点検の材料"""
     res = []
     for path, rel in iter_markdown(root):
         if is_excluded(rel, exclude):
             continue
         in_fence = False
+        in_comment = False
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if line.lstrip().startswith("```"):
                 in_fence = not in_fence
-            if in_fence or "<!--" in line:
+            if in_fence:
                 continue
-            if re.match(r"^\s*[-*]\s+【", line) and not ENTRY_RE.match(line):
-                res.append((rel.as_posix(), n))
+            # 複数行の HTML コメント内の書式例も parse_entries と同じく対象外にする
+            if "<!--" in line and "-->" not in line:
+                in_comment = True
+            if in_comment:
+                if "-->" in line:
+                    in_comment = False
+                continue
+            if "<!--" in line:
+                continue
+            if not re.match(r"^\s*[-*]\s+【", line):
+                continue
+            if not ENTRY_RE.match(line):
+                res.append((rel.as_posix(), n, "メタデータ無し"))
+            elif BAD_SEP_TAG_RE.match(re.sub(r"^\s*[-*]\s+", "", line)):
+                res.append((rel.as_posix(), n, "区切りが「・」（正規は「·」）"))
     return res
 
 
@@ -210,7 +230,7 @@ def main() -> int:
         render_summary(entries, broken, memory_lines, args.budget, dups, malformed), encoding="utf-8")
 
     print(f"entries={len(entries)} broken_links={len(broken)} duplicates={len(dups)} "
-          f"memory_lines={memory_lines}/{args.budget}")
+          f"malformed={len(malformed)} memory_lines={memory_lines}/{args.budget}")
     # 異常があっても整理は止めない。終了コードで通知側が拾えるようにする
     problems = bool(broken) or bool(dups) or (memory_lines or 0) > args.budget
     return 1 if problems else 0
